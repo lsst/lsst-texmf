@@ -38,3 +38,27 @@ token.pickle
 new_authors.yaml
 /authors.yaml
 new_affiliations.yaml
+
+# builder list with emails - not for publication
+builder-emails.csv
+*.bak
+MEMO-nnn.pdf
+acronyms.tex
+affiliations.csv
+aglossary.tex
+all_authors.yaml
+authors.csv
+builder.csv
+builderlist.csv
+builders.csv
+docs/affiliations.csv
+docs/authors.csv
+docs/builderlist.csv
+docs/htmlglossary.csv
+etc/addNote.py
+etc/addPub.py
+etc/addUrl.py
+new_builders.yaml
+procbuilders.sh
+signup_skip
+skip.count

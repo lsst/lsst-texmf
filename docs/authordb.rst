@@ -42,18 +42,88 @@ Builders list
 =============
 The `builders list <https://docs.google.com/spreadsheets/d/1_zXLp7GaIJnzihKsyEAz298_xdbrgxRgZ1_86kwhGPY/edit?gid=1746357435#gid=1746357435>`_
 recognizes individuals who contributed to building Rubin Observatory.
-If you believe you should be included, use the author database sign-up form above to register;
-indicate your builder status in the form.
+The list is held in
+`etc/builderlist.yaml <https://github.com/lsst/lsst-texmf/blob/main/etc/builderlist.yaml>`_,
+a plain YAML list of AuthorIDs (``RubinBuilderPaper`` first, then sorted case-insensitively).
+That file is the Director's Office builder list.
+
+Builder request form
+--------------------
+If you believe you should be included:
+
+1. Make sure you have a Rubin AuthorID. If not, sign up with the AuthorDB form
+   above first, and wait for it to be processed.
+2. Fill in the builder request form with your AuthorID.
+   Responses go to the ``BuilderRequest`` tab of the AuthorDB Google Sheet;
+   the AuthorID is read from column C.
+
 Builder requests are reviewed by the Rubin Director's Office.
+
+How builder requests are processed
+----------------------------------
+The GitHub action ``.github/workflows/builderupdate.yaml`` runs nightly
+(06:53 UTC) and can also be started by hand (``workflow_dispatch``). It:
+
+1. Runs ``make processbuilder``, which reads the ``BuilderRequest`` tab and writes
+   the AuthorIDs it finds to ``new_builders.yaml``::
+
+     $ bin/makeAuthorListsFromGoogle.py --skipfile buildersignup.skip --signup 2 -p SHEET_ID "BuilderRequest!A2:C" -o new_builders.yaml
+
+   Only IDs that already exist in ``authordb.yaml`` are kept; unknown IDs are
+   reported as ``Invalid authorid`` and dropped.
+   The index of the last row processed is written to ``buildersignup.skip``.
+
+2. If ``new_builders.yaml`` has any entries, runs ``make merge_builder``, which
+   appends them to ``etc/builderlist.yaml``, drops duplicates, sorts the list
+   (keeping ``RubinBuilderPaper`` first) and keeps the file's header comments::
+
+     $ bin/makeAuthorListsFromGoogle.py --sort --merge-author-list new_builders.yaml etc/builderlist.yaml
+
+3. If ``etc/builderlist.yaml`` changed, opens a pull request
+   (branch ``update-builderlist-from-form-*``) with Director's Office reviewers.
+   The new builders are only added once that PR is approved and merged.
+
+You can run the same two steps locally (you need ``client_secret.json``, see below)::
+
+  $ make processbuilder
+  $ make merge_builder
+
+``--merge-author-list SRC DEST`` works with any pair of ``authors.yaml``-style
+files, so it can also be used to merge sign-up lists for other papers.
 
 Builders list maintenance
 -------------------------
 The initial builders list is an October 2026 dump from the Contacts DB.
-Going forward, maintenance should be done by editing
+Going forward, changes come from the builder request form (above) or by editing
 `builderlist.yaml <https://github.com/lsst/lsst-texmf/blob/main/etc/builderlist.yaml>`_
 in GitHub via pull request.
 Additions to the builders list are the responsibility of the Rubin Director's Office.
-Any PR for the list should be by or approved by the directors office.
+Any PR for the list should be by or approved by the Director's Office.
+
+Builder list CSV and email list
+-------------------------------
+Two CSV files can be generated from ``etc/builderlist.yaml`` with ``db2authors.py``:
+
+* ``builderlist.csv`` — the public list (AuthorID, name, affiliations, altaffil),
+  published with these docs::
+
+    $ make builderlist.csv
+    # i.e. bin/db2authors.py --authorfile etc/builderlist.yaml -m csv > builderlist.csv
+
+* ``builder-emails.csv`` — the same list with an extra ``Email`` column,
+  for contacting builders (e.g. for paper sign-off)::
+
+    $ make builder-emails.csv
+    # i.e. bin/db2authors.py --authorfile etc/builderlist.yaml -m csv -e > builder-emails.csv
+
+  Emails are resolved from the ``user@AffilID`` shorthand in ``authordb.yaml``
+  using each affiliation's email domain. A ``WARNING: Unable to resolve email
+  address`` line means an author or affiliation entry needs fixing.
+
+.. warning::
+
+   ``builder-emails.csv`` is **not for publication**. Do not commit it, copy it
+   into ``docs``, or post it anywhere public.
 
 I want a paper signup sheet
 ===========================
@@ -331,6 +401,14 @@ Merge reviewed authors into the database (this will update authordb.yaml - you n
 Merge reviewed affiliations (this will update authordb.yaml - you need to PR it)::
 
   $ bin/db2authors.py -a new_affiliations.yaml
+
+Merge one author ID list into another (dedupe, optionally sort)::
+
+  $ bin/makeAuthorListsFromGoogle.py --sort --merge-author-list new_builders.yaml etc/builderlist.yaml
+
+Generate the builder list with emails (not for publication)::
+
+  $ bin/db2authors.py --authorfile etc/builderlist.yaml -m csv -e > builder-emails.csv
 
 Build‑time author list generation (driven by your doc’s Makefile) typically
 invokes ``db2authors.py`` inside the standard Docker image.
