@@ -848,20 +848,28 @@ def process_signup(
     output: str = "authors.yaml",
     duplicates: bool = False,
     skip_file: str = "skip.count",
+    skip: int = 0,
 ) -> None:
     """Simplified signup processor:
     - Reads only the AuthorID column (authorid_col) from the given sheets.
     - Produces authors.yaml (sorted, de-duplicated).
     - Optional: insert RubinBuilderPaper as the first entry when builder=True.
+    - Rows before skip are ignored. The number of rows to skip next time is
+      written to skip_file. It stops at the first row whose AuthorID is not
+      yet in the authordb, so that row is retried on the next run (e.g. the
+      person is still waiting for their AuthorDB signup to be processed).
     """
     print(f"[signup] Processing Google Sheet ID: {sheet_id}")
     print(f"[signup] Sheet ranges: {sheets}")
     print(f"[signup] Using AuthorID column index: {authorid_col}")
+    if skip > 0:
+        print(f"[signup] Skipping the first {skip} rows (already processed)")
     authordb = load_authordb()
     authors = authordb.authors
 
     authorids_set: set[str] = set()
-    last_idx = 0
+    next_skip = skip
+    retry_from: int | None = None  # first row with an unknown authorid
 
     for r in sheets:
         result = get_sheet(sheet_id, r)
@@ -871,7 +879,9 @@ def process_signup(
             continue
 
         for idx, row in enumerate(values):
-            last_idx = idx
+            if idx < skip:
+                continue
+            next_skip = idx + 1
             if not row or len(row) <= authorid_col:
                 print(f"Empty row or insufficient cols at idx {idx}")
                 continue
@@ -886,7 +896,9 @@ def process_signup(
                     print(f"[signup] Duplicate authorid '{aid}' at idx {idx}")
                 authorids_set.add(aid)
             else:
-                print(f"Invalid authorid {aid} - will not be added")
+                print(f"Invalid authorid {aid} at idx {idx} - will not be added, will retry next run")
+                if retry_from is None:
+                    retry_from = idx
 
     # prepare ordered list
     authorids = sorted(authorids_set)
@@ -895,14 +907,17 @@ def process_signup(
         # keep legacy case for output id
         authorids.insert(0, "RubinBuilderPaper")
 
+    if retry_from is not None:
+        next_skip = retry_from
+
     # brief summary
     print(
         "\n"
         f"[signup] collected {len(authorids)} author ids\n"
-        f"[signup] last processed row index: {last_idx} - written to {skip_file}\n"
+        f"[signup] next run skips {next_skip} rows - written to {skip_file}\n"
     )
     with open(skip_file, "w") as f:
-        f.write(f"{last_idx}\n")
+        f.write(f"{next_skip}\n")
 
     write_yaml(output, authorids)
 
@@ -960,8 +975,7 @@ def load_author_list(filename: str) -> list[str]:
 def merge_author_list(src_file: str, dest_file: str, sort: bool = False) -> None:
     """Append the author ids in src_file to dest_file, dropping duplicates.
     dest_file is created if it does not exist.
-    If sort is True the result is sorted (case insensitive), but
-    RubinBuilderPaper is kept first if present.
+    If sort is True the result is sorted (case insensitive).
     """
     print(f"Merging author list {src_file} into {dest_file}")
     src = load_author_list(src_file)
@@ -972,11 +986,7 @@ def merge_author_list(src_file: str, dest_file: str, sort: bool = False) -> None
         header = read_header(dest_file)
     merged = list(dict.fromkeys(dest + src))  # dedupe, keeps order
     if sort:
-        builder = "RubinBuilderPaper"
-        has_builder = builder in merged
-        merged = sorted((a for a in merged if a != builder), key=str.lower)
-        if has_builder:
-            merged.insert(0, builder)
+        merged = sorted(merged, key=str.lower)
     print(f"Added {len(merged) - len(dest)} authors, {dest_file} now has {len(merged)} authors")
     write_yaml(dest_file, merged, header=header)
 
@@ -1021,7 +1031,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--sort",
         action="store_true",
-        help="With --merge-author-list sort the result (RubinBuilderPaper kept first)",
+        help="With --merge-author-list sort the result",
     )
 
     parser.add_argument(
@@ -1108,8 +1118,6 @@ if __name__ == "__main__":
             print("Cannot use both --adb and --partial. Use --partial for updates to existing authors.")
             exit(1)
         if args.signup is not None:
-            if args.skip and args.skip > 0:
-                print("Skip is not available with signup- ignored please remove the flag.")
             process_signup(
                 sheet_id,
                 sheet_ranges,
@@ -1118,6 +1126,7 @@ if __name__ == "__main__":
                 output=args.output,
                 duplicates=args.duplicates,
                 skip_file=args.skipfile or "skip.count",
+                skip=args.skip or 0,
             )
         else:
             # Parse --cols if provided
@@ -1152,7 +1161,8 @@ if __name__ == "__main__":
         did_something = True
 
     if args.merge_author_list:
-        merge_author_list(*args.merge_author_list, sort=args.sort)
+        src, dest = args.merge_author_list
+        merge_author_list(src, dest, sort=args.sort)
         did_something = True
 
     if not did_something:

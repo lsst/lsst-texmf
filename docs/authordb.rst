@@ -31,12 +31,13 @@ I am not in the AuthorDB
 lets you search easily for your name in the Author DB.
 Your author id is in the left column.
 
-If you are not in the list sign up using  the AuthorDB google form.
+If you are not in the list sign up using the AuthorDB google form.
 
 Author database sign up form
 ----------------------------
 The AuthorDB google form is bookmarked in Slack `#all-users <https://rubin-obs.slack.com/archives/C02SVMGUC>`_.
 It will take at least 24 hours to process via the github nightly action.
+
 
 Builders list
 =============
@@ -44,7 +45,7 @@ The `builders list <https://docs.google.com/spreadsheets/d/1_zXLp7GaIJnzihKsyEAz
 recognizes individuals who contributed to building Rubin Observatory.
 The list is held in
 `etc/builderlist.yaml <https://github.com/lsst/lsst-texmf/blob/main/etc/builderlist.yaml>`_,
-a plain YAML list of AuthorIDs (``RubinBuilderPaper`` first, then sorted case-insensitively).
+a plain YAML list of AuthorIDs.
 That file is the Director's Office builder list.
 
 Builder request form
@@ -53,43 +54,10 @@ If you believe you should be included:
 
 1. Make sure you have a Rubin AuthorID. If not, sign up with the AuthorDB form
    above first, and wait for it to be processed.
-2. Fill in the builder request form with your AuthorID.
-   Responses go to the ``BuilderRequest`` tab of the AuthorDB Google Sheet;
-   the AuthorID is read from column C.
+2. Fill in `the builder request form <https://docs.google.com/forms/d/e/1FAIpQLSf66Brqh0TeWBlaFJ71XNxU3AQRGPi0hIgcOZwYAzErXEC-OQ/viewform?usp=sharing&ouid=106857392244952793758>`_ with your AuthorID.
+   Responses go to the ``BuilderRequest`` tab of the AuthorDB Google sheet.
 
-Builder requests are reviewed by the Rubin Director's Office.
-
-How builder requests are processed
-----------------------------------
-The GitHub action ``.github/workflows/builderupdate.yaml`` runs nightly
-(06:53 UTC) and can also be started by hand (``workflow_dispatch``). It:
-
-1. Runs ``make processbuilder``, which reads the ``BuilderRequest`` tab and writes
-   the AuthorIDs it finds to ``new_builders.yaml``::
-
-     $ bin/makeAuthorListsFromGoogle.py --skipfile buildersignup.skip --signup 2 -p SHEET_ID "BuilderRequest!A2:C" -o new_builders.yaml
-
-   Only IDs that already exist in ``authordb.yaml`` are kept; unknown IDs are
-   reported as ``Invalid authorid`` and dropped.
-   The index of the last row processed is written to ``buildersignup.skip``.
-
-2. If ``new_builders.yaml`` has any entries, runs ``make merge_builder``, which
-   appends them to ``etc/builderlist.yaml``, drops duplicates, sorts the list
-   (keeping ``RubinBuilderPaper`` first) and keeps the file's header comments::
-
-     $ bin/makeAuthorListsFromGoogle.py --sort --merge-author-list new_builders.yaml etc/builderlist.yaml
-
-3. If ``etc/builderlist.yaml`` changed, opens a pull request
-   (branch ``update-builderlist-from-form-*``) with Director's Office reviewers.
-   The new builders are only added once that PR is approved and merged.
-
-You can run the same two steps locally (you need ``client_secret.json``, see below)::
-
-  $ make processbuilder
-  $ make merge_builder
-
-``--merge-author-list SRC DEST`` works with any pair of ``authors.yaml``-style
-files, so it can also be used to merge sign-up lists for other papers.
+The form is processed nightly and PRs are sent for review to the Director's Office.
 
 Builders list maintenance
 -------------------------
@@ -99,6 +67,10 @@ Going forward, changes come from the builder request form (above) or by editing
 in GitHub via pull request.
 Additions to the builders list are the responsibility of the Rubin Director's Office.
 Any PR for the list should be by or approved by the Director's Office.
+
+Keeping the builders mailing list in sync with ``builderlist.yaml`` is the
+responsibility of the Rubin Director's Office; ``builder-emails.csv`` (below)
+can be used for this.
 
 Builder list CSV and email list
 -------------------------------
@@ -133,12 +105,12 @@ We suggest you take the description pointing authors at the signup form if they 
 
 Have the form put results in a google sheet.
 Check which column contains the AuthorID and use that in the call to the script.
-0 is the first column so column E is 4 for example  which is the default.
-The parameter after signup in the call allows you specify a different column.
+0 is the first column so column E is 4 for example, which is the default.
+The parameter after signup in the call allows you to specify a different column.
 
-Then you may use:
+Then you may use::
 
-  $ bin/makeAuthorListsFromGoogle.py --signup 4 -p --sheet SHEET_ID "FormResponses!A1:Z"
+  $ bin/makeAuthorListsFromGoogle.py --signup 4 -p SHEET_ID "FormResponses!A1:Z"
 
 The SHEET_ID is the long string before ? in your google sheet it looks like
 

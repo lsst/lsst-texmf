@@ -58,7 +58,7 @@ jobs:
           git config user.email github-actions@github.com
           git commit -m " Builder list updates from google form " etc/builderlist.yaml buildersignup.skip
 
-      # PR should be approved by RDO
+      # PR should be approved by RDO - BuilderApprovers team
       - name: Create Pull Request
         id: cpr
         if: env.CHANGED == 'true'
@@ -66,8 +66,6 @@ jobs:
         with:
           token: ${{ secrets.WOM_UPDATEBIB_PAT }}
           branch: update-builderlist-from-form
-          branch-suffix: short-commit-hash
           title: Automatic builder list update
-          commit-message: builder list update from google form
           body: Update etc/builderlist.yaml from new entries in the builder signup google form
-          reviewers: aalexov, ranpalgill, ellenweathers
+          team-reviewers: builderapprovers
