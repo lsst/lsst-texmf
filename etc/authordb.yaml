@@ -96,6 +96,19 @@ affiliations:
     email: sheffield.ac.uk
     institute: University of Sheffield
     ror_id: 05krs5044
+  ASTRC:
+    address:
+      city: Sydney
+      country_code: Australia
+      example_expanded: Astrophysics and Space Technologies Research Centre, Macquarie
+        University, Sydney, NSW 2109, Australia
+      postcode: '2109'
+      state: NSW
+      street: ''
+    department: Astrophysics and Space Technologies Research Centre
+    email: mq.edu.au
+    institute: Macquarie University
+    ror_id: 01sf06y89
   ASTROMAN:
     address:
       city: Hilo
@@ -953,8 +966,7 @@ affiliations:
     address:
       city: Villavicencio
       country_code: Colombia
-      example_expanded: Enciso Systems SAS,
-        Calle 35B No 19D - 40
+      example_expanded: Enciso Systems SAS, Calle 35B No 19D - 40
       postcode: '500002'
       state: Meta
       street: Calle 35B No 19D - 40
