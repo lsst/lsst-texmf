@@ -1,6 +1,8 @@
-# Not the source of truth (yet)
-# this file` was generated from th contacts DB in Oct 2026.
-# you may add new entries with permission of Directors Office.
+# This is now the Director's Office Builder list.
+# Builders from contact DB were imported in Oct 2026.
+# you may add new entries with permission of Director's Office.
+# This file is rewritten (sorted) by the nightly builder form job.
+# Only comments here at the top of the file are kept - comments elsewhere will be lost.
 - acostae
 - adaircl
 - adelmanmccarthyj

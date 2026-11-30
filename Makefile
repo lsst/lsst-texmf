@@ -67,7 +67,7 @@ authors.csv: etc/authordb.yaml
 	bin/db2authors.py -m csvall
 
 #not for publication
-builder-emails.csv: etc/authordb.yaml
+builder-emails.csv: etc/authordb.yaml etc/builderlist.yaml
 	bin/db2authors.py --authorfile etc/builderlist.yaml  -m csv -e  > builder-emails.csv
 
 builderlist.csv: etc/builderlist.yaml
@@ -88,6 +88,14 @@ lsst.bib:
 
 processadbform:
 	bin/makeAuthorListsFromGoogle.py -s `cat skip` --adb -p 1CGxjpPuyNJ_gXRHTvkEF0qeI0XedQ-GQgbmyzWFLSUE "A2:I1000"
+
+# take new entries from the builder sign up sheet and put in a file - use --merge-author-list to merge to builderlist.yaml
+processbuilder:
+	bin/makeAuthorListsFromGoogle.py -s `cat buildersignup.skip` --skipfile buildersignup.skip --signup 2 -p 1CGxjpPuyNJ_gXRHTvkEF0qeI0XedQ-GQgbmyzWFLSUE "BuilderRequest!A2:C" -o new_builders.yaml
+
+# take new builder list and merge to builderlist.yaml   -  run after processbuilder
+merge_builder:
+	bin/makeAuthorListsFromGoogle.py  --sort --merge-author-list  new_builders.yaml etc/builderlist.yaml
 
 # skip here is how far down the sheet we already processed - do not want to reprocess
 processsignup:
