@@ -34,7 +34,7 @@ def main() -> None:
     adb = load_authordb()
 
     make_all(adb)
-    subprocess.call("bin/db2authors.py", shell=True)
+    subprocess.run([sys.executable, "bin/db2authors.py"], check=True)
 
     missing = check_builderlist(adb)
     if missing:

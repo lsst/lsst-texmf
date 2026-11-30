@@ -52,50 +52,49 @@ Builder request form
 --------------------
 If you believe you should be included:
 
-1. Make sure you have a Rubin AuthorID. If not, sign up with the AuthorDB form
-   above first, and wait for it to be processed.
-2. Fill in `the builder request form <https://docs.google.com/forms/d/e/1FAIpQLSf66Brqh0TeWBlaFJ71XNxU3AQRGPi0hIgcOZwYAzErXEC-OQ/viewform?usp=sharing&ouid=106857392244952793758>`_ with your AuthorID.
+1. Make sure you have a Rubin AuthorID.
+   If not, sign up with the AuthorDB form above first, and wait for it to be processed.
+2. Fill in `the builder request form <https://docs.google.com/forms/d/e/1FAIpQLSf66Brqh0TeWBlaFJ71XNxU3AQRGPi0hIgcOZwYAzErXEC-OQ/viewform>`_ with your AuthorID.
    Responses go to the ``BuilderRequest`` tab of the AuthorDB Google sheet.
 
 The form is processed nightly and PRs are sent for review to the Director's Office.
 
+To reject a request, delete that row from the ``BuilderRequest`` tab and close the PR.
+The next nightly run makes a new PR with any remaining requests.
+Only delete rows that are not yet processed (those after the count in ``buildersignup.skip``).
+Deleting an already processed row shifts the later rows up, so the next unprocessed request would be skipped.
+
 Builders list maintenance
 -------------------------
 The initial builders list is an October 2026 dump from the Contacts DB.
-Going forward, changes come from the builder request form (above) or by editing
-`builderlist.yaml <https://github.com/lsst/lsst-texmf/blob/main/etc/builderlist.yaml>`_
-in GitHub via pull request.
+Going forward, changes come from the builder request form (above) or by editing `builderlist.yaml <https://github.com/lsst/lsst-texmf/blob/main/etc/builderlist.yaml>`_ in GitHub via pull request.
 Additions to the builders list are the responsibility of the Rubin Director's Office.
 Any PR for the list should be by or approved by the Director's Office.
 
-Keeping the builders mailing list in sync with ``builderlist.yaml`` is the
-responsibility of the Rubin Director's Office; ``builder-emails.csv`` (below)
-can be used for this.
+Keeping the builders mailing list in sync with ``builderlist.yaml`` is the responsibility of the Rubin Director's Office.
+``builder-emails.csv`` (below) can be used for this.
 
 Builder list CSV and email list
 -------------------------------
 Two CSV files can be generated from ``etc/builderlist.yaml`` with ``db2authors.py``:
 
-* ``builderlist.csv`` — the public list (AuthorID, name, affiliations, altaffil),
-  published with these docs::
+* ``builderlist.csv`` — the public list (AuthorID, name, affiliations, altaffil), published with these docs::
 
     $ make builderlist.csv
     # i.e. bin/db2authors.py --authorfile etc/builderlist.yaml -m csv > builderlist.csv
 
-* ``builder-emails.csv`` — the same list with an extra ``Email`` column,
-  for contacting builders (e.g. for paper sign-off)::
+* ``builder-emails.csv`` — the same list with an extra ``Email`` column, for contacting builders (e.g. for paper sign-off)::
 
     $ make builder-emails.csv
     # i.e. bin/db2authors.py --authorfile etc/builderlist.yaml -m csv -e > builder-emails.csv
 
-  Emails are resolved from the ``user@AffilID`` shorthand in ``authordb.yaml``
-  using each affiliation's email domain. A ``WARNING: Unable to resolve email
-  address`` line means an author or affiliation entry needs fixing.
+  Emails are resolved from the ``user@AffilID`` shorthand in ``authordb.yaml`` using each affiliation's email domain.
+  A ``WARNING: Unable to resolve email address`` line means an author or affiliation entry needs fixing.
 
 .. warning::
 
-   ``builder-emails.csv`` is **not for publication**. Do not commit it, copy it
-   into ``docs``, or post it anywhere public.
+   ``builder-emails.csv`` is **not for publication**.
+   Do not commit it, copy it into ``docs``, or post it anywhere public.
 
 I want a paper signup sheet
 ===========================
@@ -360,19 +359,19 @@ commonly used in Rubin pipelines:
 
 Pull sign‑ups from Google and stage YAMLs::
 
-  $ bin/makeAuthorListsFromGoogle.py --signup -p --sheet SHEET_ID "FormResponses!A1:Z"
+  $ bin/makeAuthorListsFromGoogle.py --signup -p SHEET_ID "FormResponses!A1:Z"
 
 Pull new authors from AuthorDB new/update Google form and stage YAMLs::
 
-  $ bin/makeAuthorListsFromGoogle.py -skip `cat skip` --adb -p --sheet SHEET_ID "FormResponses!A1:Z"
+  $ bin/makeAuthorListsFromGoogle.py -s `cat skip` --adb -p SHEET_ID "FormResponses!A1:Z"
 
 Merge reviewed authors into the database (this will update authordb.yaml - you need to PR it)::
 
-  $ bin/db2authors.py -m new_authors.yaml
+  $ bin/makeAuthorListsFromGoogle.py -m new_authors.yaml
 
 Merge reviewed affiliations (this will update authordb.yaml - you need to PR it)::
 
-  $ bin/db2authors.py -a new_affiliations.yaml
+  $ bin/makeAuthorListsFromGoogle.py -a new_affiliations.yaml
 
 Merge one author ID list into another (dedupe, optionally sort)::
 

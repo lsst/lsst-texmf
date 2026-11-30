@@ -148,6 +148,9 @@ def read_header(filename: str) -> str:
             if not line.startswith("#"):
                 break
             header += line
+    # a comment-only file may lack a final newline - do not glue the list to it
+    if header and not header.endswith("\n"):
+        header += "\n"
     return header
 
 
@@ -1126,7 +1129,7 @@ if __name__ == "__main__":
                 output=args.output,
                 duplicates=args.duplicates,
                 skip_file=args.skipfile or "skip.count",
-                skip=args.skip or 0,
+                skip=max(args.skip, 0),
             )
         else:
             # Parse --cols if provided

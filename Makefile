@@ -67,7 +67,7 @@ authors.csv: etc/authordb.yaml
 	bin/db2authors.py -m csvall
 
 #not for publication
-builder-emails.csv: etc/authordb.yaml
+builder-emails.csv: etc/authordb.yaml etc/builderlist.yaml
 	bin/db2authors.py --authorfile etc/builderlist.yaml  -m csv -e  > builder-emails.csv
 
 builderlist.csv: etc/builderlist.yaml
