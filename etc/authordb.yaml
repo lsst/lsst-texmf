@@ -144,6 +144,19 @@ affiliations:
     email: null
     institute: Amazon Web Services
     ror_id: null
+  AaSTRC:
+    address:
+      city: ''
+      country_code: Australia
+      example_expanded: Astrophysics and Space Technologies Research Centre, Macquarie
+        University, NSW, 2109, Australia
+      postcode: ''
+      state: null
+      street: Macquarie University, NSW, 2109
+    department: null
+    email: null
+    institute: Astrophysics and Space Technologies Research Centre
+    ror_id: null
   Adler:
     address:
       city: Chicago
@@ -953,8 +966,7 @@ affiliations:
     address:
       city: Villavicencio
       country_code: Colombia
-      example_expanded: Enciso Systems SAS,
-        Calle 35B No 19D - 40
+      example_expanded: Enciso Systems SAS, Calle 35B No 19D - 40
       postcode: '500002'
       state: Meta
       street: Calle 35B No 19D - 40
@@ -5462,6 +5474,7 @@ authors:
   ebazkiaeia:
     affil:
     - AAO
+    - AaSTRC
     altaffil: []
     email: amir.ebadati-bazkiaei
     family_name: E. Bazkiaei
@@ -5542,11 +5555,12 @@ authors:
     orcid: null
   englerta:
     affil:
+    - UCDavis
     - Brown
     altaffil: []
-    email: anthony_englert
+    email: astroenglert@Gmail
     family_name: Englert
-    given_name: Anthony
+    given_name: Anthony M.
     orcid: 0000-0003-2314-5336
   eracleousm:
     affil:
@@ -9138,6 +9152,14 @@ authors:
     family_name: Rathfelder
     given_name: David A.
     orcid: null
+  ravouxc:
+    affil:
+    - IN2P3-LPCA
+    altaffil: []
+    email: corentin.ravoux
+    family_name: Ravoux
+    given_name: Corentin
+    orcid: 0000-0002-3500-6635
   rawlsml:
     affil:
     - Washington
