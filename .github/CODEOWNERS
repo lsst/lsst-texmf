@@ -1,0 +1,3 @@
+# Changes to the builder list must be approved by RDO (BuilderApprovers team).
+# Enforced via branch protection "Require review from Code Owners" on main.
+/etc/builderlist.yaml  @lsst/builderapprovers
