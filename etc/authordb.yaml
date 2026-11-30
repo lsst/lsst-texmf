@@ -2284,12 +2284,12 @@ affiliations:
     address:
       city: Napoli
       country_code: Italy
-      example_expanded: Department of Physics "E. Pancini", University Federico II
+      example_expanded: Department of Physics ``E. Pancini'', University Federico II
         of Napoli, Via Cintia, 80126 Napoli, Italy
       postcode: '80126'
       state: ''
       street: Via Cintia
-    department: Department of Physics "E. Pancini"
+    department: Department of Physics ``E. Pancini''
     email: unina.it
     institute: University Federico II of Napoli
     ror_id: 05290cv24
