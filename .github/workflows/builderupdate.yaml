@@ -68,5 +68,3 @@ jobs:
           branch: update-builderlist-from-form
           title: Automatic builder list update
           body: Update etc/builderlist.yaml from new entries in the builder signup google form
-          # TODO: switch back to team-reviewers: builderapprovers once the team has repo access
-          reviewers: ranpalgill
