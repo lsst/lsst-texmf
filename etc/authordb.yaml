@@ -7307,9 +7307,9 @@ authors:
     - IN2P3-LPNHE
     altaffil: []
     email: didier.laporte
-    family_name: Laporte
-    given_name: Didier
-    orcid: null
+    family_name: laporte
+    given_name: didier
+    orcid: 0000-0002-5730-9530
   laur:
     affil:
     - NOIRLab
