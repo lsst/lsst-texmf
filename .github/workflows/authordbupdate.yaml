@@ -40,7 +40,7 @@ jobs:
 
       - name: Check diff
         run: | #  set an environment variable
-           if git diff --exit-code; then
+           if git diff --exit-code etc/authordb.yaml; then
               echo "CHANGED=false" >> "${GITHUB_ENV}"
               echo "No changes - no PR"
            else
@@ -64,7 +64,5 @@ jobs:
         with:
           token: ${{ secrets.WOM_UPDATEBIB_PAT }}
           branch: update-authordb-from-form
-          branch-suffix: short-commit-hash
           title: Automatic authordb  update
-          commit-message: authordb update from google form
           body: Update authordb.yaml from new entries in the google form
