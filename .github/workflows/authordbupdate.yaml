@@ -50,11 +50,30 @@ jobs:
               cat new_authors.yaml
            fi
 
+      - name: Generate app token
+        id: app-token
+        if: env.CHANGED == 'true'
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.TEXMF_APP_ID }}
+          private-key: ${{ secrets.TEXMF_APP_PRIVATE_KEY }}
+
+      - name: Get bot user id
+        id: bot-user
+        if: env.CHANGED == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+        run: |
+          user_id=$(gh api "/users/${APP_SLUG}%5Bbot%5D" --jq .id)
+          echo "name=${APP_SLUG}[bot]" >> "${GITHUB_OUTPUT}"
+          echo "email=${user_id}+${APP_SLUG}[bot]@users.noreply.github.com" >> "${GITHUB_OUTPUT}"
+
       - name: Commit new authordb.yaml
         if: env.CHANGED == 'true'
         run: |
-          git config user.name github-actions
-          git config user.email github-actions@github.com
+          git config user.name "${{ steps.bot-user.outputs.name }}"
+          git config user.email "${{ steps.bot-user.outputs.email }}"
           git commit -m " AuthorDB updates from google form " etc/authordb.yaml skip
 
       - name: Create Pull Request
@@ -62,7 +81,7 @@ jobs:
         if: env.CHANGED == 'true'
         uses: peter-evans/create-pull-request@v8
         with:
-          token: ${{ secrets.WOM_UPDATEBIB_PAT }}
+          token: ${{ steps.app-token.outputs.token }}
           branch: update-authordb-from-form
           title: Automatic authordb  update
           body: Update authordb.yaml from new entries in the google form
