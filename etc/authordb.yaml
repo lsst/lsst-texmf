@@ -2018,7 +2018,7 @@ affiliations:
       state: MD
       street: ''
     department: Department of Astronomy
-    email: null
+    email: umd.edu
     institute: University of Maryland
     ror_id: 047s2c258
   Me:
@@ -5474,6 +5474,7 @@ authors:
   ebazkiaeia:
     affil:
     - AAO
+    - ASTRC
     altaffil: []
     email: amir.ebadati-bazkiaei
     family_name: E. Bazkiaei
@@ -5554,11 +5555,12 @@ authors:
     orcid: null
   englerta:
     affil:
+    - UCDavis
     - Brown
     altaffil: []
-    email: anthony_englert
+    email: astroenglert@Gmail
     family_name: Englert
-    given_name: Anthony
+    given_name: Anthony M.
     orcid: 0000-0003-2314-5336
   eracleousm:
     affil:
@@ -7986,6 +7988,14 @@ authors:
     family_name: Mendez
     given_name: Chris
     orcid: null
+  mendozai:
+    affil:
+    - Maryland-astro
+    altaffil: []
+    email: ismael
+    family_name: Mendoza
+    given_name: Ismael
+    orcid: 0000-0002-6313-4597
   menesessotoga:
     affil:
     - RubinObsC
@@ -9150,6 +9160,14 @@ authors:
     family_name: Rathfelder
     given_name: David A.
     orcid: null
+  ravouxc:
+    affil:
+    - IN2P3-LPCA
+    altaffil: []
+    email: corentin.ravoux
+    family_name: Ravoux
+    given_name: Corentin
+    orcid: 0000-0002-3500-6635
   rawlsml:
     affil:
     - Washington
