@@ -6,9 +6,15 @@ on:
     #  UTC min hour day month dayOfWeek
     - cron: '43 6 * * *'
 
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
 jobs:
   adb:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
 
     steps:
       - uses: actions/checkout@v7
@@ -40,7 +46,7 @@ jobs:
 
       - name: Check diff
         run: | #  set an environment variable
-           if git diff --exit-code etc/authordb.yaml; then
+           if git diff --exit-code etc/authordb.yaml skip; then
               echo "CHANGED=false" >> "${GITHUB_ENV}"
               echo "No changes - no PR"
            else
@@ -57,6 +63,8 @@ jobs:
         with:
           app-id: ${{ vars.TEXMF_APP_ID }}
           private-key: ${{ secrets.TEXMF_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
 
       - name: Get bot user id
         id: bot-user
@@ -71,9 +79,12 @@ jobs:
 
       - name: Commit new authordb.yaml
         if: env.CHANGED == 'true'
+        env:
+          BOT_NAME: ${{ steps.bot-user.outputs.name }}
+          BOT_EMAIL: ${{ steps.bot-user.outputs.email }}
         run: |
-          git config user.name "${{ steps.bot-user.outputs.name }}"
-          git config user.email "${{ steps.bot-user.outputs.email }}"
+          git config user.name "${BOT_NAME}"
+          git config user.email "${BOT_EMAIL}"
           git commit -m " AuthorDB updates from google form " etc/authordb.yaml skip
 
       - name: Create Pull Request
@@ -82,6 +93,13 @@ jobs:
         uses: peter-evans/create-pull-request@v8
         with:
           token: ${{ steps.app-token.outputs.token }}
+          author: ${{ steps.bot-user.outputs.name }} <${{ steps.bot-user.outputs.email }}>
+          committer: ${{ steps.bot-user.outputs.name }} <${{ steps.bot-user.outputs.email }}>
           branch: update-authordb-from-form
           title: Automatic authordb  update
-          body: Update authordb.yaml from new entries in the google form
+          body: |
+            Update authordb.yaml from new entries in the google form.
+
+            **Do not push fixes to this branch.** It is regenerated from main by every daily
+            run that finds form entries, so manual commits here will be lost.
+            Merge this PR, then make corrections on main.

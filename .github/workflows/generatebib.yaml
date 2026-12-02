@@ -6,9 +6,15 @@ on:
     #  UTC min hour day month dayOfWeek
     - cron: '03 6 * * *'
 
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
 jobs:
   bib:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
 
     steps:
       - uses: actions/checkout@v7
@@ -49,6 +55,8 @@ jobs:
         with:
           app-id: ${{ vars.TEXMF_APP_ID }}
           private-key: ${{ secrets.TEXMF_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
 
       - name: Get bot user id
         id: bot-user
@@ -63,9 +71,12 @@ jobs:
 
       - name: Commit new bib
         if: env.CHANGED == 'true'
+        env:
+          BOT_NAME: ${{ steps.bot-user.outputs.name }}
+          BOT_EMAIL: ${{ steps.bot-user.outputs.email }}
         run: |
-          git config user.name "${{ steps.bot-user.outputs.name }}"
-          git config user.email "${{ steps.bot-user.outputs.email }}"
+          git config user.name "${BOT_NAME}"
+          git config user.email "${BOT_EMAIL}"
           git commit -m " generated lsst.bib " texmf/bibtex/bib/lsst.bib
 
       - name: Create Pull Request
@@ -74,6 +85,8 @@ jobs:
         uses: peter-evans/create-pull-request@v8
         with:
           token: ${{ steps.app-token.outputs.token }}
+          author: ${{ steps.bot-user.outputs.name }} <${{ steps.bot-user.outputs.email }}>
+          committer: ${{ steps.bot-user.outputs.name }} <${{ steps.bot-user.outputs.email }}>
           branch: update-bibfile
           branch-suffix: short-commit-hash
           title: Automatic bibfile  update
