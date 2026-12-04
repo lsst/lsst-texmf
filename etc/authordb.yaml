@@ -2569,6 +2569,18 @@ affiliations:
     email: irb.hr
     institute: Ru{\dj}er Bo{\v{s}}kovi{\'c} Institute
     ror_id: 02mw21745
+  RDS:
+    address:
+      city: Seattle
+      country_code: USA
+      example_expanded: Raw Data Speaks, Seattle, WA 98109, USA
+      postcode: '98109'
+      state: WA
+      street: ''
+    department: null
+    email: rawdataspeaks.org
+    institute: Raw Data Speaks
+    ror_id: null
   Radboud-Astro:
     address:
       city: Nijmegen
@@ -9779,6 +9791,7 @@ authors:
     orcid: null
   sedaghatn:
     affil:
+    - RDS
     - Washington
     altaffil: []
     email: n.sedaghat@Gmail
