@@ -91,7 +91,7 @@ processadbform:
 
 # take new entries from the builder sign up sheet and put in a file - use --merge-author-list to merge to builderlist.yaml
 processbuilder:
-	bin/makeAuthorListsFromGoogle.py -s `cat buildersignup.skip` --skipfile buildersignup.skip --signup 2 -p 1CGxjpPuyNJ_gXRHTvkEF0qeI0XedQ-GQgbmyzWFLSUE "BuilderRequest!A2:C" -o new_builders.yaml
+	bin/makeAuthorListsFromGoogle.py -s `cat buildersignup.skip` --skipfile buildersignup.skip --signup 2 -p 1CGxjpPuyNJ_gXRHTvkEF0qeI0XedQ-GQgbmyzWFLSUE "BuilderRequest!A2:C" -o new_builders.yaml --comment-col 1 --summary new_builders.md
 
 # take new builder list and merge to builderlist.yaml   -  run after processbuilder
 merge_builder:

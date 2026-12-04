@@ -852,6 +852,8 @@ def process_signup(
     duplicates: bool = False,
     skip_file: str = "skip.count",
     skip: int = 0,
+    comment_col: int | None = None,
+    summary: str | None = None,
 ) -> None:
     """Simplified signup processor:
     - Reads only the AuthorID column (authorid_col) from the given sheets.
@@ -861,6 +863,9 @@ def process_signup(
       written to skip_file. It stops at the first row whose AuthorID is not
       yet in the authordb, so that row is retried on the next run (e.g. the
       person is still waiting for their AuthorDB signup to be processed).
+    - If summary is given a Markdown table of the collected ids with name,
+      affiliation ids from the authordb and the comment from comment_col
+      is written there (e.g. for a PR description).
     """
     print(f"[signup] Processing Google Sheet ID: {sheet_id}")
     print(f"[signup] Sheet ranges: {sheets}")
@@ -871,6 +876,7 @@ def process_signup(
     authors = authordb.authors
 
     authorids_set: set[str] = set()
+    comments: dict[str, list[str]] = {}
     next_skip = skip
     retry_from: int | None = None  # first row with an unknown authorid
 
@@ -898,6 +904,10 @@ def process_signup(
                 if duplicates and aid in authorids_set:
                     print(f"[signup] Duplicate authorid '{aid}' at idx {idx}")
                 authorids_set.add(aid)
+                if comment_col is not None and len(row) > comment_col:
+                    comment = str(row[comment_col]).strip()
+                    if comment:
+                        comments.setdefault(aid, []).append(comment)
             else:
                 print(f"Invalid authorid {aid} at idx {idx} - will not be added, will retry next run")
                 if retry_from is None:
@@ -923,6 +933,31 @@ def process_signup(
         f.write(f"{next_skip}\n")
 
     write_yaml(output, authorids)
+    if summary:
+        write_signup_summary(summary, sorted(authorids_set), authors, comments)
+
+
+def write_signup_summary(
+    filename: str, authorids: list[str], authors: dict[str, AuthorDbAuthor], comments: dict[str, list[str]]
+) -> None:
+    """Write a Markdown table of author id, name, affiliation ids and
+    comment for the given ids to filename.
+    """
+
+    def cell(text: str) -> str:
+        # keep each entry on one table row
+        return " ".join(text.split()).replace("|", "\\|")
+
+    lines = ["| AuthorID | Name | Affiliation | Comment |", "| --- | --- | --- | --- |"]
+    for aid in authorids:
+        a = authors[aid]
+        name = cell(f"{a.given_name} {a.family_name}")
+        affil = cell(", ".join(a.affil))
+        comment = cell(" / ".join(comments.get(aid, [])))
+        lines.append(f"| {aid} | {name} | {affil} | {comment} |")
+    with open(filename, "w") as f:
+        f.write("\n".join(lines) + "\n")
+    print(f"[signup] wrote summary of {len(authorids)} entries to {filename}")
 
 
 def merge_authors_with_update(adb: dict[str, AuthorDbAuthor], authors: dict[str, AuthorDbAuthor]) -> None:
@@ -1095,6 +1130,19 @@ if __name__ == "__main__":
         help="Output file for signup mode (default: authors.yaml)",
     )
     parser.add_argument(
+        "--comment-col",
+        type=int,
+        default=None,
+        metavar="N",
+        help="Signup mode: column number of a comment to include in the --summary file",
+    )
+    parser.add_argument(
+        "--summary",
+        default=None,
+        metavar="FILE",
+        help="Signup mode: write a Markdown table of id, name, affiliation and comment to FILE",
+    )
+    parser.add_argument(
         "-d",
         "--duplicates",
         action="store_true",
@@ -1130,6 +1178,8 @@ if __name__ == "__main__":
                 duplicates=args.duplicates,
                 skip_file=args.skipfile or "skip.count",
                 skip=max(args.skip, 0),
+                comment_col=args.comment_col,
+                summary=args.summary,
             )
         else:
             # Parse --cols if provided
