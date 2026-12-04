@@ -88,6 +88,20 @@ jobs:
           git config user.email "${BOT_EMAIL}"
           git commit -m " Builder list updates from google form " etc/builderlist.yaml buildersignup.skip
 
+      # PR body: fixed note plus the table of new entries (not committed)
+      - name: Write PR body
+        if: env.CHANGED == 'true'
+        run: |
+          {
+            echo "Update etc/builderlist.yaml from new entries in the builder signup google form."
+            echo
+            echo "**Do not push fixes to this branch.** It is regenerated from main every day."
+            echo
+            echo "### Entries from the form"
+            echo
+            if [ -f new_builders.md ]; then cat new_builders.md; else echo "(no summary produced)"; fi
+          } > "${RUNNER_TEMP}/pr_body.md"
+
       # PR should be approved by RDO - BuilderApprovers team
       - name: Create Pull Request
         id: cpr
@@ -99,9 +113,4 @@ jobs:
           committer: ${{ steps.bot-user.outputs.name }} <${{ steps.bot-user.outputs.email }}>
           branch: update-builderlist-from-form
           title: Automatic builder list update
-          body: |
-            Update etc/builderlist.yaml from new entries in the builder signup google form.
-
-            **Do not push fixes to this branch.** It is regenerated from main by every daily
-            run that finds form entries, so manual commits here will be lost.
-            Merge this PR, then make corrections on main.
+          body-path: ${{ runner.temp }}/pr_body.md
