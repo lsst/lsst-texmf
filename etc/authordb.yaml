@@ -5730,9 +5730,9 @@ authors:
     orcid: null
   findeisenk:
     affil:
-    - Washington
+    - IN2P3-L2IT
     altaffil: []
-    email: kfindeis
+    email: krzysztof.findeisen
     family_name: Findeisen
     given_name: Krzysztof
     orcid: 0000-0003-1898-5760
