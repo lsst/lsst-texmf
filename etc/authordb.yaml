@@ -1489,6 +1489,18 @@ affiliations:
     email: lupm.in2p3.fr
     institute: Universit\'{e} de Montpellier, CNRS/IN2P3, LUPM
     ror_id: 00nrbzg90
+  IN2P3-L2IT:
+    address:
+      city: Toulouse
+      country_code: France
+      example_expanded: Campus de Rangueil / Paul Sabatier, Maison de la Recherche et de la Valorisation,
+        L2IT UMR 5033 CNRS-UT, 118 route de Narbonne, 31062 Toulouse CEDEX, France
+      postcode: F-31062
+      state: ''
+      street: 118 route de Narbonne
+    department: null
+    email: l2it.in2p3.fr
+    institute: Universit\'{e} de Toulouse, CNRS/IN2P3, L2IT
   INAF-IASF-Pa:
     address:
       city: Palermo
@@ -5718,9 +5730,9 @@ authors:
     orcid: null
   findeisenk:
     affil:
-    - Washington
+    - IN2P3-L2IT
     altaffil: []
-    email: kfindeis
+    email: krzysztof.findeisen
     family_name: Findeisen
     given_name: Krzysztof
     orcid: 0000-0003-1898-5760
