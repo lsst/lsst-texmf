@@ -1410,6 +1410,20 @@ affiliations:
     email: ip2i.in2p3.fr
     institute: Universit\'{e} Claude Bernard Lyon 1, CNRS/IN2P3, IP2I
     ror_id: 02avf8f85
+  IN2P3-L2IT:
+    address:
+      city: Toulouse
+      country_code: France
+      example_expanded: Campus de Rangueil / Paul Sabatier, Maison de la Recherche
+        et de la Valorisation, L2IT UMR 5033 CNRS-UT, 118 route de Narbonne, 31062
+        Toulouse CEDEX, France
+      postcode: F-31062
+      state: ''
+      street: 118 route de Narbonne
+    department: null
+    email: l2it.in2p3.fr
+    institute: Universit\'{e} de Toulouse, CNRS/IN2P3, L2IT
+    ror_id: null
   IN2P3-LAPP:
     address:
       city: Annecy
@@ -1489,18 +1503,6 @@ affiliations:
     email: lupm.in2p3.fr
     institute: Universit\'{e} de Montpellier, CNRS/IN2P3, LUPM
     ror_id: 00nrbzg90
-  IN2P3-L2IT:
-    address:
-      city: Toulouse
-      country_code: France
-      example_expanded: Campus de Rangueil / Paul Sabatier, Maison de la Recherche et de la Valorisation,
-        L2IT UMR 5033 CNRS-UT, 118 route de Narbonne, 31062 Toulouse CEDEX, France
-      postcode: F-31062
-      state: ''
-      street: 118 route de Narbonne
-    department: null
-    email: l2it.in2p3.fr
-    institute: Universit\'{e} de Toulouse, CNRS/IN2P3, L2IT
   INAF-IASF-Pa:
     address:
       city: Palermo
@@ -3847,6 +3849,15 @@ authors:
     family_name: Amouroux
     given_name: Nathan
     orcid: 0009-0006-8186-0652
+  anands:
+    affil:
+    - Stanford
+    - SLAC
+    altaffil: []
+    email: sanand08
+    family_name: Anand
+    given_name: Shreya
+    orcid: 0000-0003-3768-7515
   ananiaa:
     affil:
     - RubinConstruction
@@ -3956,7 +3967,7 @@ authors:
     orcid: null
   arandas:
     affil:
-    - RubinObs
+    - RubinObsC
     altaffil: []
     email: sebastian.aranda
     family_name: Aranda
@@ -5020,12 +5031,13 @@ authors:
     orcid: 0000-0002-4774-9364
   colleonif:
     affil:
-    - RubinObsC
+    - NOIRLab
+    - RubinObs
     altaffil: []
     email: franco.colleoni
     family_name: Colleoni
     given_name: Franco
-    orcid: null
+    orcid: 0009-0003-5153-2023
   combetc:
     affil:
     - IN2P3-LPSC
@@ -5274,7 +5286,7 @@ authors:
     email: felipe.daruich
     family_name: Daruich
     given_name: Felipe
-    orcid: null
+    orcid: 0009-0000-7778-4833
   daubardg:
     affil:
     - IN2P3-LPNHE
@@ -6790,9 +6802,9 @@ authors:
     - RubinObsC
     altaffil: []
     email: david.jimenez
-    family_name: Jim\'enez Mej{\'\i}as
+    family_name: Jim\'enez~Mej{\'\i}as
     given_name: David
-    orcid: null
+    orcid: 0009-0005-3878-0000
   johnsk:
     affil:
     - UA-Physics
@@ -7721,6 +7733,14 @@ authors:
     family_name: Malanchev
     given_name: Konstantin
     orcid: 0000-0001-7179-7406
+  malensekm:
+    affil:
+    - SLAC
+    altaffil: []
+    email: malensek
+    family_name: Malensek
+    given_name: Matthew
+    orcid: 0000-0001-5457-4729
   malza:
     affil:
     - CMU
@@ -9159,7 +9179,7 @@ authors:
     email: ramelmn
     family_name: Ramel
     given_name: Manon
-    orcid: null
+    orcid: 0009-0003-2287-8244
   ranabhata:
     affil:
     - AAO
@@ -10266,6 +10286,14 @@ authors:
     family_name: Stubbs
     given_name: Christopher W.
     orcid: 0000-0003-0347-1724
+  suarezsolai:
+    affil:
+    - NOIRLab
+    altaffil: []
+    email: igor.suarez-sola
+    family_name: Su\'arez Sol\'a
+    given_name: Igor
+    orcid: 0009-0008-2591-3515
   suberlakc:
     affil:
     - Washington
