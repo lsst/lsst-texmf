@@ -15,6 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      issues: write
 
     steps:
       - uses: actions/checkout@v7
@@ -131,3 +132,24 @@ jobs:
         run: |
           echo "::error::Some builder form entries were not added - see the job summary"
           exit 1
+
+      # GitHub only emails a failed scheduled run to whoever last edited the
+      # cron line, so open (or comment on) an issue mentioning the code owners.
+      - name: Notify BuilderApprovers on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Builder signup form processing failed"
+          {
+            echo "@lsst/builderapprovers the builder form run failed: ${RUN_URL}"
+            echo
+            if [ -f new_builders.md ]; then cat new_builders.md; fi
+          } > "${RUNNER_TEMP}/issue_body.md"
+          num=$(gh issue list --state open --search "in:title \"${title}\"" --json number --jq '.[0].number')
+          if [ -n "$num" ]; then
+              gh issue comment "$num" --body-file "${RUNNER_TEMP}/issue_body.md"
+          else
+              gh issue create --title "$title" --body-file "${RUNNER_TEMP}/issue_body.md"
+          fi
