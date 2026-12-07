@@ -47,6 +47,16 @@ jobs:
               echo "No builder entries found - nothing to merge"
           fi
 
+      # Show the form summary on the run page and note any rows not added
+      - name: Job summary
+        run: |
+          if [ -f new_builders.md ]; then
+              cat new_builders.md >> "${GITHUB_STEP_SUMMARY}"
+              if grep -q '^#### Entries not added' new_builders.md; then
+                  echo "FAILED_ENTRIES=true" >> "${GITHUB_ENV}"
+              fi
+          fi
+
       - name: Check diff
         run: | #  set an environment variable
            if git diff --exit-code etc/builderlist.yaml buildersignup.skip; then
@@ -114,3 +124,10 @@ jobs:
           branch: update-builderlist-from-form
           title: Automatic builder list update
           body-path: ${{ runner.temp }}/pr_body.md
+
+      # Make the run fail (after any PR is made) so rows not added get noticed
+      - name: Fail on entries not added
+        if: env.FAILED_ENTRIES == 'true'
+        run: |
+          echo "::error::Some builder form entries were not added - see the job summary"
+          exit 1

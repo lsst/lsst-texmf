@@ -860,9 +860,11 @@ def process_signup(
     - Produces authors.yaml (sorted, de-duplicated).
     - Optional: insert RubinBuilderPaper as the first entry when builder=True.
     - Rows before skip are ignored. The number of rows to skip next time is
-      written to skip_file. It stops at the first row whose AuthorID is not
-      yet in the authordb, so that row is retried on the next run (e.g. the
-      person is still waiting for their AuthorDB signup to be processed).
+      written to skip_file. Rows whose AuthorID is not yet in the authordb
+      are left out, and skip_file is set back to the first such row so it
+      and all rows after it are re-read on the next run (e.g. the person is
+      still waiting for their AuthorDB signup to be processed); valid ids
+      after it are still added and are harmless duplicates next time.
     - If summary is given a Markdown table of the collected ids with name,
       affiliation ids from the authordb and the comment from comment_col
       is written there (e.g. for a PR description).
@@ -879,6 +881,8 @@ def process_signup(
     comments: dict[str, list[str]] = {}
     next_skip = skip
     retry_from: int | None = None  # first row with an unknown authorid
+    # rows not added: (sheet row, authorid as given, reason, comment)
+    failed: list[tuple[int, str, str, str]] = []
 
     for r in sheets:
         result = get_sheet(sheet_id, r)
@@ -887,16 +891,24 @@ def process_signup(
             print(f"[signup] No data found for range {r}")
             continue
 
+        first_row = sheet_start_row(r)
         for idx, row in enumerate(values):
             if idx < skip:
                 continue
             next_skip = idx + 1
+            sheet_row = first_row + idx
+            comment = ""
+            if comment_col is not None and row and len(row) > comment_col:
+                comment = str(row[comment_col]).strip()
             if not row or len(row) <= authorid_col:
                 print(f"Empty row or insufficient cols at idx {idx}")
+                if any(str(c).strip() for c in row):
+                    failed.append((sheet_row, "", "No AuthorID given in the form", comment))
                 continue
             raw = str(row[authorid_col]).strip()
             if not raw:
                 print(f"Signup problem at idx {idx}")
+                failed.append((sheet_row, "", "No AuthorID given in the form", comment))
                 continue
             # normalize similar : remove spaces, lower-case
             aid = raw.replace(" ", "").lower()
@@ -904,12 +916,18 @@ def process_signup(
                 if duplicates and aid in authorids_set:
                     print(f"[signup] Duplicate authorid '{aid}' at idx {idx}")
                 authorids_set.add(aid)
-                if comment_col is not None and len(row) > comment_col:
-                    comment = str(row[comment_col]).strip()
-                    if comment:
-                        comments.setdefault(aid, []).append(comment)
+                if comment:
+                    comments.setdefault(aid, []).append(comment)
             else:
                 print(f"Invalid authorid {aid} at idx {idx} - will not be added, will retry next run")
+                failed.append(
+                    (
+                        sheet_row,
+                        raw,
+                        "AuthorID not in authordb (typo or signup pending)",
+                        comment,
+                    )
+                )
                 if retry_from is None:
                     retry_from = idx
 
@@ -934,14 +952,27 @@ def process_signup(
 
     write_yaml(output, authorids)
     if summary:
-        write_signup_summary(summary, sorted(authorids_set), authors, comments)
+        write_signup_summary(summary, sorted(authorids_set), authors, comments, failed)
+
+
+def sheet_start_row(sheet_range: str) -> int:
+    """Return the sheet row number of the first row in an A1 range
+    such as ``Sheet!A2:C`` (1 if no row number is given).
+    """
+    m = re.match(r"[A-Za-z]+(\d+)", sheet_range.split("!")[-1])
+    return int(m.group(1)) if m else 1
 
 
 def write_signup_summary(
-    filename: str, authorids: list[str], authors: dict[str, AuthorDbAuthor], comments: dict[str, list[str]]
+    filename: str,
+    authorids: list[str],
+    authors: dict[str, AuthorDbAuthor],
+    comments: dict[str, list[str]],
+    failed: list[tuple[int, str, str, str]] | None = None,
 ) -> None:
     """Write a Markdown table of author id, name, affiliation ids and
-    comment for the given ids to filename.
+    comment for the given ids to filename, followed by a table of the
+    form rows that were not added with the reason.
     """
 
     def cell(text: str) -> str:
@@ -955,9 +986,21 @@ def write_signup_summary(
         affil = cell(", ".join(a.affil))
         comment = cell(" / ".join(comments.get(aid, [])))
         lines.append(f"| {aid} | {name} | {affil} | {comment} |")
+    if failed:
+        lines += [
+            "",
+            "#### Entries not added",
+            "",
+            "| Sheet row | AuthorID given | Reason | Comment |",
+            "| --- | --- | --- | --- |",
+        ]
+        for row, given, reason, comment in failed:
+            lines.append(f"| {row} | {cell(given)} | {cell(reason)} | {cell(comment)} |")
     with open(filename, "w") as f:
         f.write("\n".join(lines) + "\n")
-    print(f"[signup] wrote summary of {len(authorids)} entries to {filename}")
+    print(
+        f"[signup] wrote summary of {len(authorids)} entries and {len(failed or [])} not added to {filename}"
+    )
 
 
 def merge_authors_with_update(adb: dict[str, AuthorDbAuthor], authors: dict[str, AuthorDbAuthor]) -> None:
