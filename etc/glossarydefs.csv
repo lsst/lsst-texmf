@@ -370,7 +370,7 @@ DRB,Data Release Board,OPS,,,A
 DREAM,Dutch Rubin Enhanced Atmospheric Monitor,OPS,,,A
 DREB,daughter readout electronics board,CAM,LCA-11591-B_REVIEW_(Camera_Final_Design_Report),,A
 DRI,DAQ/Raft Interface,CAM,LCA-11591-B_REVIEW_(Camera_Final_Design_Report),,A
-DRP,Data Release Processing,LSST DM,,,A
+DRP,Data Release Production,LSST DM,,,A
 DRW,Damped Random Walk,Sci,,,A
 DS9,Deep Space 9 (specific astronomical data visualisation application; SAOImage),Gen,,,A
 DSFP,LSST-DA Data Science Fellowship Program,Gen,,,A
@@ -1564,7 +1564,7 @@ Data Management System,"The computing infrastructure, middleware, and applicatio
 Data Product,"The LSST survey will produce three categories of Data Products. Prompt, Data Release, User Generated. Previously referred to as Levels 1, 2, and 3",DM,LPM-231,,G
 Data Release,"The approximately annual reprocessing of all LSST data, and the installation of the resulting data products in the LSST Data Access Centers, which marks the start of the two-year proprietary period",DM,,DR,G
 Data Release Data Product,"These products will be made available annually as the result of coherent processing of the entire science data set to date. These will include calibrated images; measurements of positions, fluxes, and shapes; variability information such as orbital parameters for moving objects; and an appropriate compact description of light curves. The Data Release Data Products will include a uniform reprocessing of the difference-imaging-based Prompt Data Products",DM,"LDM-151, LSE-163, LPM-231",Level 2 Data Product,G
-Data Release Processing,Deprecated term; see Data Release Production,DM,,"DRP, Level 2 Processing, Data Release Production",G
+Data Release Processing,Deprecated term; use Data Release Production,DM,,"DRP, Level 2 Processing, Data Release Production",G
 Data Release Production,"An episode of (re)processing all of the accumulated LSST images, during which all output DR data products are generated. These episodes are planned to occur annually during the LSST survey, and the processing will be executed at the Archive Center. This includes Difference Imaging Analysis, generating deep Coadd Images, Source detection and association, creating Object and Solar System Object catalogs, and related metadata",DM,"LDM-151, LSE-163","DRP, Level 2 Processing",G
 data repository,"A data repository consists of hierarchically organized data files, an inventory or registry of the contents (i.e., metadata from the data files) stored in an sqlite3 file, and a Mapper file that specifies to the LSST Stack software the camera model to apply when accessing the data in the repository. With the second-generation (Gen2) Butler, the term repository will be replaced by data collection",DM, https://ldm-463.lsst.io/v/draft/index.html#repository,collection,G
 database schema,"A database schema defines how content is structured, as described in a formal language supported by the database management system. It refers to a mapping of the data model to the database structure, as realized in the partitioning of information into fields within tables of related information",DM,,,G
