@@ -370,7 +370,7 @@ DRB,Data Release Board,OPS,,,A
 DREAM,Dutch Rubin Enhanced Atmospheric Monitor,OPS,,,A
 DREB,daughter readout electronics board,CAM,LCA-11591-B_REVIEW_(Camera_Final_Design_Report),,A
 DRI,DAQ/Raft Interface,CAM,LCA-11591-B_REVIEW_(Camera_Final_Design_Report),,A
-DRP,Data Release Processing,LSST DM,,,A
+DRP,Data Release Production,LSST DM,,,A
 DRW,Damped Random Walk,Sci,,,A
 DS9,Deep Space 9 (specific astronomical data visualisation application; SAOImage),Gen,,,A
 DSFP,LSST-DA Data Science Fellowship Program,Gen,,,A
@@ -1564,7 +1564,7 @@ Data Management System,"The computing infrastructure, middleware, and applicatio
 Data Product,"The LSST survey will produce three categories of Data Products. Prompt, Data Release, User Generated. Previously referred to as Levels 1, 2, and 3",DM,LPM-231,,G
 Data Release,"The approximately annual reprocessing of all LSST data, and the installation of the resulting data products in the LSST Data Access Centers, which marks the start of the two-year proprietary period",DM,,DR,G
 Data Release Data Product,"These products will be made available annually as the result of coherent processing of the entire science data set to date. These will include calibrated images; measurements of positions, fluxes, and shapes; variability information such as orbital parameters for moving objects; and an appropriate compact description of light curves. The Data Release Data Products will include a uniform reprocessing of the difference-imaging-based Prompt Data Products",DM,"LDM-151, LSE-163, LPM-231",Level 2 Data Product,G
-Data Release Processing,Deprecated term; see Data Release Production,DM,,"DRP, Level 2 Processing, Data Release Production",G
+Data Release Processing,Deprecated term; use Data Release Production,DM,,"DRP, Level 2 Processing, Data Release Production",G
 Data Release Production,"An episode of (re)processing all of the accumulated LSST images, during which all output DR data products are generated. These episodes are planned to occur annually during the LSST survey, and the processing will be executed at the Archive Center. This includes Difference Imaging Analysis, generating deep Coadd Images, Source detection and association, creating Object and Solar System Object catalogs, and related metadata",DM,"LDM-151, LSE-163","DRP, Level 2 Processing",G
 data repository,"A data repository consists of hierarchically organized data files, an inventory or registry of the contents (i.e., metadata from the data files) stored in an sqlite3 file, and a Mapper file that specifies to the LSST Stack software the camera model to apply when accessing the data in the repository. With the second-generation (Gen2) Butler, the term repository will be replaced by data collection",DM, https://ldm-463.lsst.io/v/draft/index.html#repository,collection,G
 database schema,"A database schema defines how content is structured, as described in a formal language supported by the database management system. It refers to a mapping of the data model to the database structure, as realized in the partitioning of information into fields within tables of related information",DM,,,G
@@ -1614,7 +1614,7 @@ FORCE11," a community of scholars, librarians, archivists, publishers and resear
 forced photometry,"A measurement of the photometric properties of a source, or expected source, with one or more parameters held fixed. Most often this means fixing the location of the center of the brightness profile (which may be known or predicted in advance), and measuring other properties such as total brightness, shape, and orientation. Forced photometry will be done for all Objects in the Data Release Production",DM,"LDM-151, LSE-163",,G
 ForcedSource,DRP table resulting from forced photometry,DM,"LDM-151, LSE-163",,G
 Full-Time Equivalent,"A unit equivalent to one person working full time for one year with normal holidays, vacations, and sick time. No paid overtime is assumed",Adm Gen,,,G
-Gaia,"a space observatory of the European Space Agency, launched in 2013 and expected to operate until 2025. The spacecraft is designed for astrometry: measuring the positions, distances and motions of stars with unprecedented precision",Sci,,,G
+Gaia,"a space observatory of the European Space Agency, Launched in 2013.  Science operations ended January 15, 2025, and was decommissioned into a heliocentric retirement orbit on March 27, 2025. The spacecraft was designed for astrometry: measuring the positions, distances and motions of stars with unprecedented precision",Sci,,,G
 GalSim,"GalSim is open-source software for simulating images of astronomical objects (stars, galaxies) in a variety of ways",Sci,,,G
 Gaussian Aperture and PSF," involves Gaussianizing the PSFs and then using a Gaussian aperture (instead of top-hat) for measuring photometry. The aperture+PSF is designed to be the same across all bands, so that one measures consistent colors",DM,,,G
 GEANT,pan-European data network for the research and education community,Gen,,,G
@@ -1791,7 +1791,7 @@ Sensor,"A sensor is a generic term for a light-sensitive detector, such as a CCD
 shape,"In reference to a Source or Object, the shape is a functional characterization of its spatial intensity distribution, and the integral of the shape is the flux. Shape characterizations are a data product in the DIASource, DIAObject, Source, and Object catalogs",DM,,,G
 SHE Plans,"SHE plans are site-specific guidelines for safe working conditions. LSST expects that each collaborating organization and contractor has established safety programs to govern the specific activities at that location. LSST has a minimum expectation for the criteria established in these plans and expects all staff, permanent to the location or visiting, to follow these local procedures. When LSST specific sites are established the project will issue specific SHE plans for those locations",Adm,,,G
 Signature Authority,The individual designated by the LSST-DA policy as authorized to approve the use of funds from a specific account; he or she must approve each Purchase Requisition for the account listed on the Purchase Requisition,Adm,,,G
-Simonyi Survey Telescope,"The telescope at the Rubin Observatory that will perform the LSST (this refers to all physical components: the mirror, the mount assembly, etc.)",,,SST,G
+Simonyi Survey Telescope,"The telescope at the Rubin Observatory that performs the LSST (this refers to all physical components: the mirror, the mount assembly, etc.)",,,SST,G
 Simulations Lead,"The person who oversees the activities of the LSST simulations efforts (ImSim, OpSim, PhoSim, etc.). The Simulations Lead is part of the Systems Engineering group and reports to the Systems Engineering Manager",Sims Adm,,,G
 Single Visit Image,See CalExp,DM,,"SVI, CalExp",G
 Singularity,A software containerization system; an alternative to Docker; \url{https://sylabs.io},DM,,,G
