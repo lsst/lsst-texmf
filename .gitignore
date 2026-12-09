@@ -36,6 +36,7 @@ bin/.idea/
 client_secret.json
 token.pickle
 new_authors.yaml
+/new_authors.md
 /authors.yaml
 new_affiliations.yaml
 
