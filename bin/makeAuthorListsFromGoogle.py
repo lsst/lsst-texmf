@@ -579,8 +579,12 @@ def genFilesADB(
         missing_affils: list[str] = []  #  for missing affiliations
         # (sheet row, author id, name, message) for the --summary file
         notes: list[tuple[int, str, str, str]] = []
-        # (action, sheet row, author id) of entries written to new_authors
-        done: list[tuple[str, int, str]] = []
+        # (action, sheet row, author id, author) of entries
+        # written to new_authors
+        # the author is kept per row since a later row with the same id
+        # replaces the entry in newauthors
+        done: list[tuple[str, int, str, AuthorDbAuthor]] = []
+        id_row: dict[str, int] = {}  # sheet row that last set each id
 
         def note(srow: int, id: str, name: str, msg: str) -> None:
             print(f"Check - {msg} - {id} at sheet row {srow}")
@@ -664,17 +668,35 @@ def genFilesADB(
                     affil=affilids,
                     altaffil=[],
                 )
+                if id in newauthors:
+                    note(
+                        srow,
+                        id,
+                        fullname,
+                        f"same id as sheet row {id_row[id]} - this row replaces it in new_authors.yaml",
+                    )
                 newauthors[id] = author
-                done.append(("new" if newid else "update", srow, id))
+                id_row[id] = srow
+                done.append(("new" if newid else "update", srow, id, author))
             else:
                 note(srow, id, fullname, "no affiliation given - entry NOT added")
+        # snapshot of ids set by more than one row - only the last row
+        # (id_row) is in new_authors.yaml, so count and report from that
+        dup_rows: dict[str, list[int]] = {}
+        for _, srow, aid, _ in done:
+            dup_rows.setdefault(aid, []).append(srow)
+        dup_rows = {aid: rows for aid, rows in dup_rows.items() if len(rows) > 1}
+        final = [d for d in done if id_row[d[2]] == d[1]]
+        nnew = sum(1 for d in final if d[0] == "new")
+        dups = "; ".join(f"{aid} rows {', '.join(map(str, rows))}" for aid, rows in dup_rows.items())
         print(
             "\n"
             f" Clash: {', '.join(clash)} \n"
             f" Not FOUND: {', '.join(notfound)} \n"
             f" Missing Affils: {', '.join(missing_affils)} \n"
             f" Check the ids: {', '.join(check)} \n"
-            f"{len(newauthors) - len(toupdate)} new  and {len(toupdate)} to update, author entries.\n"
+            f" Duplicate ids (last row kept): {dups} \n"
+            f"{nnew} new  and {len(final) - nnew} to update, author entries.\n"
             f"{len(newaffils)} new affiliations (inc. any email domains) \n"
             f"{len(clash)} author entries need to be checked (see above) \n"
             f"{len(notfound)} author updates where authorid not found (see above) \n"
@@ -684,7 +706,7 @@ def genFilesADB(
         with open(skip_file, "w") as f:
             f.write(f"{idx + 1}\n")
         if summary:
-            write_adb_summary(summary, done, newauthors, newaffils, notes)
+            write_adb_summary(summary, done, id_row, newaffils, notes)
             exitval = 0  # problems are reported in the summary for review
 
         write_model("new_authors.yaml", newauthors)
@@ -695,14 +717,16 @@ def genFilesADB(
 
 def write_adb_summary(
     filename: str,
-    done: list[tuple[str, int, str]],
-    newauthors: dict[str, AuthorDbAuthor],
+    done: list[tuple[str, int, str, AuthorDbAuthor]],
+    id_row: dict[str, int],
     newaffils: dict[str, Affiliation],
     notes: list[tuple[int, str, str, str]],
 ) -> None:
     """Write a Markdown report of the authordb form processing to filename:
     the entries added or updated, any new affiliations and a table of
     the entries that need checking.
+    id_row gives the sheet row whose entry was kept for each id; rows
+    replaced by a later row with the same id are marked as such.
     """
 
     def cell(text: str) -> str:
@@ -723,8 +747,9 @@ def write_adb_summary(
     lines += ["#### Authors from the form", ""]
     if done:
         lines += ["| Action | Sheet row | AuthorID | Name | Affiliation |", "| --- | --- | --- | --- | --- |"]
-        for action, srow, aid in done:
-            a = newauthors[aid]
+        for action, srow, aid, a in done:
+            if id_row[aid] != srow:
+                action = f"~~{action}~~ replaced by row {id_row[aid]}"
             name = cell(f"{a.given_name} {a.family_name}")
             lines.append(f"| {action} | {srow} | {aid} | {name} | {cell(', '.join(a.affil))} |")
     else:
@@ -735,7 +760,8 @@ def write_adb_summary(
             lines.append(f"| {key} | {cell(aff.institute or '')} |")
     with open(filename, "w") as f:
         f.write("\n".join(lines) + "\n")
-    print(f"Wrote summary of {len(done)} entries and {len(notes)} to check to {filename}")
+    nkept = sum(1 for _, srow, aid, _ in done if id_row[aid] == srow)
+    print(f"Wrote summary of {nkept} entries ({len(done)} rows) and {len(notes)} to check to {filename}")
 
 
 def genFiles(
