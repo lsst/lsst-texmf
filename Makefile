@@ -87,7 +87,7 @@ lsst.bib:
 	bin/generateBibfile.py --external texmf/bibtex/bib/lsst.bib --external etc/static_entries.bib --dois etc/dois.yaml texmf/bibtex/bib/lsst.bib
 
 processadbform:
-	bin/makeAuthorListsFromGoogle.py -s `cat skip` --adb -p 1CGxjpPuyNJ_gXRHTvkEF0qeI0XedQ-GQgbmyzWFLSUE "A2:I1000"
+	bin/makeAuthorListsFromGoogle.py -s `cat skip` --adb -p 1CGxjpPuyNJ_gXRHTvkEF0qeI0XedQ-GQgbmyzWFLSUE "A2:I1000" --summary new_authors.md
 
 # take new entries from the builder sign up sheet and put in a file - use --merge-author-list to merge to builderlist.yaml
 processbuilder:

@@ -44,6 +44,13 @@ jobs:
               make merge_affil merge_authors
           fi
 
+      # Show the form summary on the run page
+      - name: Job summary
+        run: |
+          if [ -f new_authors.md ]; then
+              cat new_authors.md >> "${GITHUB_STEP_SUMMARY}"
+          fi
+
       - name: Check diff
         run: | #  set an environment variable
            if git diff --exit-code etc/authordb.yaml skip; then
@@ -87,6 +94,20 @@ jobs:
           git config user.email "${BOT_EMAIL}"
           git commit -m " AuthorDB updates from google form " etc/authordb.yaml skip
 
+      # PR body: fixed note plus the summary of entries (not committed)
+      - name: Write PR body
+        if: env.CHANGED == 'true'
+        run: |
+          {
+            echo "Update authordb.yaml from new entries in the google form."
+            echo
+            echo "**Do not push fixes to this branch.** It is regenerated from main by every daily"
+            echo "run that finds form entries, so manual commits here will be lost."
+            echo "Merge this PR, then make corrections on main."
+            echo
+            if [ -f new_authors.md ]; then cat new_authors.md; else echo "(no summary produced)"; fi
+          } > "${RUNNER_TEMP}/pr_body.md"
+
       - name: Create Pull Request
         id: cpr
         if: env.CHANGED == 'true'
@@ -97,9 +118,4 @@ jobs:
           committer: ${{ steps.bot-user.outputs.name }} <${{ steps.bot-user.outputs.email }}>
           branch: update-authordb-from-form
           title: Automatic authordb  update
-          body: |
-            Update authordb.yaml from new entries in the google form.
-
-            **Do not push fixes to this branch.** It is regenerated from main by every daily
-            run that finds form entries, so manual commits here will be lost.
-            Merge this PR, then make corrections on main.
+          body-path: ${{ runner.temp }}/pr_body.md

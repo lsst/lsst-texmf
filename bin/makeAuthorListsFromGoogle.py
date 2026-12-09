@@ -270,6 +270,33 @@ def make_id(name: str, surname: str) -> str:
     return id
 
 
+def name_tokens(s: str) -> set[str]:
+    """Return the set of lower case, utf stripped words in a name."""
+    return {t for t in strip_utf(s).lower().split() if t}
+
+
+def find_name_matches(name: str, surname: str, authors: dict[str, AuthorDbAuthor]) -> list[str]:
+    """Find existing authors whose names match the given name and surname.
+
+    A match is when the given (first) names and surname words are all
+    contained in an existing author's given name and family name
+    (or vice versa), e.g. "Ana" "Garcia" matches "Ana Maria" "Garcia Lopez".
+    """
+    gtoks = name_tokens(name)
+    stoks = name_tokens(surname)
+    if not gtoks or not stoks:
+        return []
+    matches = []
+    for aid, author in authors.items():
+        agtoks = name_tokens(author.given_name or "")
+        astoks = name_tokens(author.family_name or "")
+        if not agtoks or not astoks:
+            continue
+        if (gtoks <= agtoks or agtoks <= gtoks) and (stoks <= astoks or astoks <= stoks):
+            matches.append(aid)
+    return matches
+
+
 def parse_affiliation(affil_str: str) -> Affiliation:
     """Parse an affiliation string into an Affiliation object."""
     parts = [p.strip() for p in affil_str.split(",")]
@@ -511,7 +538,9 @@ def genFilesPartial(
     return len(notfound) + len(missing_affils)
 
 
-def genFilesADB(values: list, skip: int, skip_file: str = "skip") -> int:
+def genFilesADB(
+    values: list, skip: int, skip_file: str = "skip", summary: str | None = None, start_row: int = 1
+) -> int:
     """Assumes we are procsssing the AuthordDB update form.
     It will produce:
         new_authors.yaml - authors that need to be created/updated.
@@ -527,7 +556,13 @@ def genFilesADB(values: list, skip: int, skip_file: str = "skip") -> int:
     First names,
     affilid
     ORCID (optional)
+
+    If summary is given a Markdown report of the entries added/updated and
+    any entries needing a check is written to it (e.g. for the PR body), and
+    the problems no longer give a non zero return value.
+    start_row is the sheet row number of the first row in values.
     """
+    exitval = 0
     if not values:
         print("No data found.")
     else:
@@ -542,26 +577,52 @@ def genFilesADB(values: list, skip: int, skip_file: str = "skip") -> int:
         authors = authordb.authors
         affils = authordb.affiliations
         missing_affils: list[str] = []  #  for missing affiliations
+        # (sheet row, author id, name, message) for the --summary file
+        notes: list[tuple[int, str, str, str]] = []
+        # (action, sheet row, author id, author) of entries
+        # written to new_authors
+        # the author is kept per row since a later row with the same id
+        # replaces the entry in newauthors
+        done: list[tuple[str, int, str, AuthorDbAuthor]] = []
+        id_row: dict[str, int] = {}  # sheet row that last set each id
+        # ids set by more than one row -> all those sheet rows, in order
+        dup_rows: dict[str, list[int]] = {}
+        # ids whose kept (last) row is a new author rather than an update
+        new_ids: set[str] = set()
+
+        def note(srow: int, id: str, name: str, msg: str) -> None:
+            print(f"Check - {msg} - {id} at sheet row {srow}")
+            notes.append((srow, id, name, msg))
 
         for idx, row in enumerate(values):
             id = str(row[AUTHORID]).replace(" ", "")
             newid = len(id) == 0 or id.upper() == "NEW" or id.upper() == "NUEVO"
             if idx < skip:
-                if id not in authors:
-                    print(f"Skipping author {id} - but that author was not found in authordb")
                 continue  # Skip this for update/new
+            srow = idx + start_row
+            fullname = f"{row[NAME]} {row[SURNAME]}" if len(row) > NAME else ""
 
             if newid:
                 id = make_id(row[NAME], row[SURNAME])
-                if id in authors and idx >= skip:
-                    print(f"Perhaps check  clash - author {id} - {row[AUTHORID]}, @{idx} ")
+                if id in authors:
+                    note(srow, id, fullname, "no id given and generated id already exists - possible clash")
                     clash.append(id)
-                elif idx >= skip:
+                else:
                     print(f"New author {id} - {row[NAME]}, {row[SURNAME]} ")
+                # No id given - see if this person is already in the DB by name
+                matches = [m for m in find_name_matches(row[NAME], row[SURNAME], authors) if m != id]
+                if matches:
+                    note(
+                        srow,
+                        id,
+                        fullname,
+                        f"no id given but name matches existing {', '.join(matches)} - created new author",
+                    )
+                    check.append(id)
             else:
                 print(f"Update author {id} at index {idx} ")
                 if id not in authors:
-                    print(f"      but  author {id} - NOT FOUND ")
+                    note(srow, id, fullname, "update requested but author id NOT FOUND in authordb")
                     notfound.append(id)
                 toupdate.append(id)
             # we have an id or a new id now check it
@@ -569,21 +630,27 @@ def genFilesADB(values: list, skip: int, skip_file: str = "skip") -> int:
                 # some people put their full name in surname .
                 snames = row[SURNAME].split(" ")
                 if "," in row[SURNAME] or len(snames) >= 3:  # highly suspect
-                    print(f"Check Surname for {id} at  {idx} - {row[SURNAME]}")
+                    note(srow, id, fullname, f"suspect surname '{row[SURNAME]}'")
                     check.append(id)
             if len(row) >= SURNAME and not id.startswith(lower_strip_utf(row[SURNAME])) and id not in authors:
                 # this can be a foreign charecter
                 pid = make_id(row[NAME], row[SURNAME])
-                print(f"Check  - author provided {id}  at {idx}- might {pid} - {row[SURNAME]}")
+                note(srow, id, fullname, f"id does not start with surname - might be {pid}")
                 bad.append(id)
             elif not re.match("^[a-z]+$", id):
                 bad.append(id)
-                print(f"Check - author id {id} at index {idx}: id is not all lowercase")
+                note(srow, id, fullname, "id is not all lowercase letters")
 
             # update or new - get the other fields
 
             if len(row) > AFFIL and len(row[AFFIL]) > 0:
+                nmissing = len(missing_affils)
                 affilids = process_affiliations(row, idx, affils, newaffils, missing_affils)
+                if len(missing_affils) > nmissing:
+                    note(srow, id, fullname, f"affiliation not found: {', '.join(missing_affils[nmissing:])}")
+                if not affilids:
+                    note(srow, id, fullname, "primary affiliation missing - entry NOT added")
+                    continue
                 if len(row) > ORCID:
                     orc = str(row[ORCID]).strip().replace("https://orcid.org/", "")
                     if len(orc) < 2:
@@ -605,14 +672,34 @@ def genFilesADB(values: list, skip: int, skip_file: str = "skip") -> int:
                     affil=affilids,
                     altaffil=[],
                 )
+                if id in newauthors:
+                    note(
+                        srow,
+                        id,
+                        fullname,
+                        f"same id as sheet row {id_row[id]} - this row replaces it in new_authors.yaml",
+                    )
+                    dup_rows.setdefault(id, [id_row[id]]).append(srow)
                 newauthors[id] = author
+                id_row[id] = srow
+                if newid:
+                    new_ids.add(id)
+                else:
+                    new_ids.discard(id)
+                done.append(("new" if newid else "update", srow, id, author))
+            else:
+                note(srow, id, fullname, "no affiliation given - entry NOT added")
+        # only the last row for each id (id_row) is in new_authors.yaml
+        nnew = len(new_ids)
+        dups = "; ".join(f"{aid} rows {', '.join(map(str, rows))}" for aid, rows in dup_rows.items())
         print(
             "\n"
             f" Clash: {', '.join(clash)} \n"
             f" Not FOUND: {', '.join(notfound)} \n"
             f" Missing Affils: {', '.join(missing_affils)} \n"
             f" Check the ids: {', '.join(check)} \n"
-            f"{len(newauthors) - len(toupdate)} new  and {len(toupdate)} to update, author entries.\n"
+            f" Duplicate ids (last row kept): {dups} \n"
+            f"{nnew} new  and {len(id_row) - nnew} to update, author entries.\n"
             f"{len(newaffils)} new affiliations (inc. any email domains) \n"
             f"{len(clash)} author entries need to be checked (see above) \n"
             f"{len(notfound)} author updates where authorid not found (see above) \n"
@@ -621,11 +708,64 @@ def genFilesADB(values: list, skip: int, skip_file: str = "skip") -> int:
         exitval = len(missing_affils) + len(check) + len(notfound) + len(clash)
         with open(skip_file, "w") as f:
             f.write(f"{idx + 1}\n")
+        if summary:
+            write_adb_summary(summary, done, id_row, newaffils, notes)
+            exitval = 0  # problems are reported in the summary for review
 
         write_model("new_authors.yaml", newauthors)
         write_affil("new_affiliations.yaml", newaffils)
 
     return exitval
+
+
+def write_adb_summary(
+    filename: str,
+    done: list[tuple[str, int, str, AuthorDbAuthor]],
+    id_row: dict[str, int],
+    newaffils: dict[str, Affiliation],
+    notes: list[tuple[int, str, str, str]],
+) -> None:
+    """Write a Markdown report of the authordb form processing to filename:
+    the entries added or updated, any new affiliations and a table of
+    the entries that need checking.
+    id_row gives the sheet row whose entry was kept for each id; rows
+    replaced by a later row with the same id are marked as such.
+    """
+
+    def cell(text: str) -> str:
+        # keep each entry on one table row
+        return " ".join(str(text).split()).replace("|", "\\|")
+
+    lines: list[str] = []
+    if notes:
+        lines += [
+            "#### :warning: Entries to check before merging",
+            "",
+            "| Sheet row | AuthorID | Name | Problem |",
+            "| --- | --- | --- | --- |",
+        ]
+        for srow, aid, name, msg in notes:
+            lines.append(f"| {srow} | {cell(aid)} | {cell(name)} | {cell(msg)} |")
+        lines.append("")
+    lines += ["#### Authors from the form", ""]
+    if done:
+        lines += ["| Action | Sheet row | AuthorID | Name | Affiliation |", "| --- | --- | --- | --- | --- |"]
+        for action, srow, aid, a in done:
+            if id_row[aid] != srow:
+                action = f"~~{action}~~ replaced by row {id_row[aid]}"
+            name = cell(f"{a.given_name} {a.family_name}")
+            lines.append(f"| {action} | {srow} | {aid} | {name} | {cell(', '.join(a.affil))} |")
+    else:
+        lines.append("(none)")
+    if newaffils:
+        lines += ["", "#### New affiliations", "", "| ID | Institute |", "| --- | --- |"]
+        for key, aff in newaffils.items():
+            lines.append(f"| {key} | {cell(aff.institute or '')} |")
+    with open(filename, "w") as f:
+        f.write("\n".join(lines) + "\n")
+    print(
+        f"Wrote summary of {len(id_row)} entries ({len(done)} rows) and {len(notes)} to check to {filename}"
+    )
 
 
 def genFiles(
@@ -713,8 +853,6 @@ def genFiles(
                     authorids.append(id)
 
             if idx < skip:
-                if id not in authors:
-                    print(f"Skipping author {id} - but that author was not found in authordb")
                 continue  # Skip this for update/new
             # next are we updating or creating?
             if len(row) > AFFIL and len(row[AFFIL]) > 0:
@@ -797,6 +935,7 @@ def process_google(
     partial: bool = False,
     cols: dict[str, int] | None = None,
     skip_file: str | None = None,
+    summary: str | None = None,
 ) -> int:
     """Grab the googlesheet and process data.
     will create new_authors and new_afilliations
@@ -822,6 +961,8 @@ def process_google(
     skip_file: str | None, optional
         File to write the number of rows seen to. Defaults to "skip";
         partial mode only writes it if a name is given.
+    summary: str | None, optional
+        ADB mode: write a Markdown report of the entries to this file.
 
     """
     print(f"Processing Google Sheet ID: {sheet_id}")
@@ -837,7 +978,9 @@ def process_google(
             exitval = genFilesPartial(values, skip, cols=cols, skip_file=skip_file)
         elif adb:
             print(f"Doing ADB {adb}")
-            exitval = genFilesADB(values, skip, skip_file=skip_file or "skip")
+            exitval = genFilesADB(
+                values, skip, skip_file=skip_file or "skip", summary=summary, start_row=sheet_start_row(r)
+            )
         else:  # this will go away after DP1
             genFiles(values, skip, builder=builder, skip_file=skip_file or "skip")
     return exitval
@@ -1183,7 +1326,7 @@ if __name__ == "__main__":
         "--summary",
         default=None,
         metavar="FILE",
-        help="Signup mode: write a Markdown table of id, name, affiliation and comment to FILE",
+        help="Signup/ADB mode: write a Markdown summary of the entries processed to FILE",
     )
     parser.add_argument(
         "-d",
@@ -1245,6 +1388,7 @@ if __name__ == "__main__":
                 partial=args.partial,
                 cols=cols_dict,
                 skip_file=args.skipfile,
+                summary=args.summary,
             )
         did_something = True
 
