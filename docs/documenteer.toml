@@ -1,5 +1,5 @@
 [project]
-title = "lsst-texmf: The LSST LaTeX Classes"
+title = "lsst-texmf"
 copyright = "2016-2024 Association of Universities for Research in Astronomy, Inc. (AURA)"
 base_url = "https://lsst-texmf.lsst.io"
 github_url = "https://github.com/lsst/lsst-texmf"
@@ -12,3 +12,6 @@ extensions = [
 exclude = [
   "_templates/README.md"  # This markdown file is not part of the documentation
 ]
+
+[sphinx.theme]
+header_links_before_dropdown = 6
