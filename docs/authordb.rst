@@ -121,7 +121,7 @@ When you run this script you need a client file in your directory client_secret.
 You can ask wil for one or follow the instructions below to create one.
 
 Google Sheets Access: client_secret.json
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+----------------------------------------
 
 This project reads data directly from a Google Sheet using the
 `Google Sheets API <https://developers.google.com/sheets/api>`_.
@@ -286,7 +286,7 @@ End‑to‑end workflow for sign up form
    	db2authors.py -m aas7 > authors.tex
 
 Supported db2authors output modes
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+---------------------------------
 
 ``db2authors.py`` can generate author lists in several formats, depending on
 the target document class or publication. Select the mode appropriate for your
@@ -336,7 +336,7 @@ build:
   CSV output with AAS-style author formatting.
 
 Common options
-~~~~~~~~~~~~~~
+--------------
 
 - ``-m``, ``--mode``
   Select the output format (e.g., ``-m aas7``, ``-m csv``).
