@@ -1,5 +1,3 @@
 documenteer[guide]
-sphinx-rtd-theme==0.2.4
-sphinx-prompt
 setuptools
 pylatexenc
