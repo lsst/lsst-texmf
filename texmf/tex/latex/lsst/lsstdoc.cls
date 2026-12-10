@@ -84,7 +84,23 @@
 \RequirePackage{listings}
 %\RequirePackage{nameref}
 %\RequirePackage{mathptmx} % note this messes up \vec definition... do not e add put in your doc if you want it
-\RequirePackage{tocstyle}
+% Table of contents and list of figures/tables layout.
+% Number widths are taken from the widest number at each level (recorded in
+% the aux file) so long numbers such as 10.12.3 never run into the entry text.
+% In the table of contents each sub-level is indented to line up with the text
+% of its parent. Figure and table entries keep the standard LaTeX indent and
+% number width, widening the number width only when a number needs it.
+% \tocbasicautomode makes the lists use tocbasic, which sets \parskip
+% to zero inside them (the class sets a non-zero \parskip globally) and adds
+% one \parskip below the heading, matching the space under body headings.
+% The table of contents skips that space (noparskipfake) because its first
+% entry already starts with 1em of space.
+\RequirePackage{tocbasic}
+\DeclareTOCStyleEntry[dynnumwidth,numwidth=0pt,numsep=.5em]{tocline}{section}
+\DeclareTOCStyleEntries[dynnumwidth,dynindent,numwidth=0pt,indent=0pt,numsep=.5em]{tocline}{subsection,subsubsection}
+\DeclareTOCStyleEntries[dynnumwidth,indent=1.5em,numwidth=2.3em]{tocline}{figure,table}
+\tocbasicautomode
+\setuptoc{toc}{noparskipfake}
 
 
 % Standardize bibliography styling
@@ -620,7 +636,6 @@
    \docChangeRecord
 
    \if@addtoc
-     \usetocstyle{standard}
      \begin{spacing}{1.5}
      \tableofcontents
      \end{spacing}
