@@ -1,3 +1,2 @@
 documenteer[guide]
-setuptools
 pylatexenc
