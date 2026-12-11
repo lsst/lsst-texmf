@@ -38,3 +38,11 @@ Once this environment variable is set, :command:`xelatex` and :command:`pdflatex
    More information on :command:`xelatex` can be found at https://en.wikipedia.org/wiki/XeTeX.
    Consider using :command:`xelatex` for all documents.
    Use the ``-xelatex`` option for the :command:`latexmk` command, rather than ``-pdf``.
+
+.. toctree::
+   :hidden:
+
+   submodule
+   docker
+   overleaf
+   envvar

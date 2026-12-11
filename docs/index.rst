@@ -10,18 +10,10 @@ Next, learn more about :ref:`writing documents <lsstdoc>` with the ``lsstdoc`` c
 lsst-texmf is on GitHub at https://github.com/lsst/lsst-texmf.
 
 .. toctree::
-   :maxdepth: 2
+   :hidden:
 
-   install
-   submodule
-   docker
-   overleaf
-   authordb
-   useglossary
-   examples/index
-   templates/index
-   lsstdoc
-   beamer
-   developer
-   envvar
-   references
+   Install <install>
+   Writing <writing>
+   Authors <authordb>
+   Developer <developer>
+   References <references>
