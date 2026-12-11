@@ -2010,6 +2010,12 @@ affiliations:
     email: null
     institute: University of Arizona
     ror_id: 03m2x1q45
+  Manchester:
+    address: null
+    department: null
+    email: manchester.ac.uk
+    institute: Email only for manchester.ac.uk
+    ror_id: null
   Maryland:
     address:
       city: College Park
@@ -4688,7 +4694,7 @@ authors:
     affil:
     - NCSA
     altaffil: []
-    email: mlbutler@Illinois
+    email: Michelle.butler5@Gmail
     family_name: Butler
     given_name: Michelle
     orcid: null
@@ -6707,6 +6713,14 @@ authors:
     family_name: Jammes
     given_name: Fabrice
     orcid: null
+  janiakia:
+    affil:
+    - SLAC-Kavli
+    altaffil: []
+    email: ida.janiak@Manchester
+    family_name: Janiak
+    given_name: Ida Aleksandra
+    orcid: 0000-0002-0157-3527
   jannuzibt:
     affil:
     - UA-Astro
