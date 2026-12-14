@@ -3558,6 +3558,12 @@ affiliations:
     email: yahoo.com
     institute: Email only for yahoo.com
     ror_id: null
+  YahooUK:
+    address: null
+    department: null
+    email: yahoo.co.uk
+    institute: Email only for yahoo UK
+    ror_id: null
   Yale:
     address:
       city: New Haven
@@ -6005,7 +6011,7 @@ authors:
     affil:
     - RubinObsC
     altaffil: []
-    email: ranpal.gill
+    email: ranpalgill@Gmail
     family_name: Gill
     given_name: Ranpal K.
     orcid: 0009-0004-8826-1148
@@ -8647,7 +8653,7 @@ authors:
     affil:
     - RubinObsC
     altaffil: []
-    email: william.omullane
+    email: womullan@YahooUK
     family_name: O'Mullane
     given_name: William
     orcid: 0000-0003-4141-6195
