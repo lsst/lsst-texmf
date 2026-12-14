@@ -36,7 +36,7 @@ def extract_citations_from_latex(latex_file: str | Path) -> set[str]:
         Set of unique bibkeys found in citation commands.
     """
     citations = set()
-    citation_pattern = r"\\cite[a-z]*\s*(?:\[[^\]]*\])?\s*\{([^}]+)\}"
+    citation_pattern = r"\\cite[a-z]*\*?\s*(?:\[[^\]]*\]\s*){0,2}\{([^}]+)\}"
 
     try:
         with open(latex_file, encoding="utf-8") as fd:
