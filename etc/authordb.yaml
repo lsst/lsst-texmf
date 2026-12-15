@@ -5685,12 +5685,12 @@ authors:
     orcid: null
   fagreliusp:
     affil:
-    - RubinObs
+    - NOIRLab
     altaffil: []
     email: parker.fagrelius
     family_name: Fagrelius
     given_name: Parker
-    orcid: null
+    orcid: 0000-0001-6974-5826
   fanningk:
     affil:
     - SLAC
@@ -6947,10 +6947,11 @@ authors:
     orcid: 0000-0002-6825-5283
   kangy:
     affil:
+    - SLAC
     - SLAC-Kavli
     - RubinObsC
     altaffil: []
-    email: ykang
+    email: yijungkang.astro@Gmail
     family_name: Kang
     given_name: Yijung
     orcid: 0000-0002-5261-5803
