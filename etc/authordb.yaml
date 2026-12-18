@@ -966,7 +966,8 @@ affiliations:
     address:
       city: Villavicencio
       country_code: Colombia
-      example_expanded: Enciso Systems SAS, Calle 35B No 19D - 40, Villavicencio, Meta, Colombia
+      example_expanded: Enciso Systems SAS, Calle 35B No 19D - 40, Villavicencio,
+        Meta, Colombia
       postcode: '500002'
       state: Meta
       street: Calle 35B No 19D - 40
@@ -5189,9 +5190,10 @@ authors:
     orcid: null
   crenshawjf:
     affil:
-    - Washington-DIRAC
+    - SLAC-Kavli
+    - Stanford
     altaffil: []
-    email: jfc20
+    email: jfcren@Stanford
     family_name: Crenshaw
     given_name: John Franklin
     orcid: 0000-0002-2495-3514
