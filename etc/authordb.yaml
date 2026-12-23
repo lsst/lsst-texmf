@@ -2538,6 +2538,12 @@ affiliations:
     email: astro.princeton.edu
     institute: Princeton University
     ror_id: 00hx57361
+  Protonmail:
+    address: null
+    department: null
+    email: protonmail.com
+    institute: Email only for protonmail.com
+    ror_id: null
   Purdue-Astro:
     address:
       city: West Lafayette
@@ -5829,9 +5835,9 @@ authors:
     affil:
     - SLAC
     altaffil: []
-    email: mikefoss39@Gmail
+    email: peepers8@Protonmail
     family_name: Foss
-    given_name: Michael D.
+    given_name: Michael D
     orcid: null
   fouchezd:
     affil:
@@ -6364,7 +6370,7 @@ authors:
     email: jhaupt
     family_name: Haupt
     given_name: Justine
-    orcid: null
+    orcid: 0000-0003-0679-6997
   hautmannu:
     affil:
     - RubinConstruction
@@ -9648,7 +9654,7 @@ authors:
     orcid: 0000-0003-0820-4692
   sanmartimd:
     affil:
-    - RubinObsC
+    - NOIRLabC
     altaffil: []
     email: david.sanmartim
     family_name: Sanmartim
